@@ -1,32 +1,114 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Study Planner</title>
-  <style>
-    :root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#111827;color:#f3f4f6}*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#111827,#1f2937);min-height:100vh}.wrap{max-width:1050px;margin:auto;padding:28px 18px}h1{margin:0 0 6px;font-size:clamp(2rem,5vw,3.5rem)}p{color:#9ca3af}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}.card{background:#1f2937cc;border:1px solid #374151;border-radius:18px;padding:20px;box-shadow:0 10px 30px #0003}.form{display:grid;gap:10px}.form input,.form textarea,.form button{font:inherit;padding:11px;border-radius:10px;border:1px solid #4b5563;background:#111827;color:#fff}.form textarea{min-height:70px;resize:vertical}.form button,.complete{background:#2563eb;border:0;cursor:pointer}.form button:disabled{opacity:.6;cursor:wait}.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:#111827;border-radius:12px;padding:12px 15px;min-width:110px}.stat b{display:block;font-size:1.4rem;color:#60a5fa}.task,.reminder{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid #374151;padding:12px 0}.task:last-child,.reminder:last-child{border:0}.task.done span,.reminder.done .reminder-title{text-decoration:line-through;color:#6b7280}.task button,.reminder button{margin-left:auto;background:transparent;color:#f87171;border:0;cursor:pointer}.reminder.overdue{border-left:4px solid #f87171;padding-left:8px}.reminder-actions{display:flex;gap:8px;margin-left:auto}.reminder-actions button{margin:0;color:#93c5fd}.empty{text-align:center;color:#9ca3af;padding:24px}.error{color:#fca5a5;min-height:1.2em}.notifications{background:#1e3a5f;border:1px solid #60a5fa;border-radius:10px;padding:12px;margin:16px 0}.notifications:empty{display:none}.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:18px}.day{background:#111827;border-radius:10px;padding:10px;min-height:80px}.day small{color:#9ca3af}.day strong{display:block;margin-top:8px}@media(max-width:700px){.grid{grid-template-columns:1fr}.week{grid-template-columns:repeat(2,1fr)}}
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Study Planner · Your study week</title>
+  <meta name="description" content="Plan study sessions on this device, track your week and share reminders with your group.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://study.fiqriha.kim/">
+  <meta property="og:title" content="Study Planner · Your study week">
+  <meta property="og:description" content="Plan study sessions on this device, track your week and share reminders with your group.">
+  <meta property="og:image" content="https://study.fiqriha.kim/planner-preview.png">
+  <meta property="og:image:alt" content="Study Planner — a weekly study calendar on a dark blue background.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/planner.css">
 </head>
-<body><main class="wrap"><h1>Study Planner</h1><p>Plan sessions and keep shared reminders in one place.</p><div id="notifications" class="notifications" role="status" aria-live="polite"></div>
-  <section class="stats"><div class="stat"><b id="total">0</b>Total tasks</div><div class="stat"><b id="done">0</b>Completed</div><div class="stat"><b id="hours">0</b>Planned hours</div></section>
-  <div class="grid"><section class="card"><h2>Add a study task</h2><form class="form" id="task-form"><input id="title" required placeholder="e.g. Revise algebra"><input id="subject" placeholder="Subject"><input id="date" type="date" required><input id="duration" type="number" min="0.25" step="0.25" value="1" placeholder="Hours"><button>Add task</button></form><div id="week" class="week"></div></section>
-  <section class="card"><h2>Task list</h2><div id="tasks"></div></section>
-  <section class="card"><h2>Shared reminders</h2><p>Reminders are shared with other people using this planner.</p><form class="form" id="reminder-form"><input id="reminder-title" required placeholder="Reminder title"><textarea id="reminder-details" placeholder="Details (optional)"></textarea><input id="reminder-at" type="datetime-local"><button id="reminder-submit">Add reminder</button></form><div id="reminder-error" class="error" role="alert"></div><div id="reminders" aria-live="polite"><div class="empty">Loading reminders…</div></div></section></div>
+<body><main data-design="study-week-v1">
+  <header><p class="eyebrow">Weekly workspace</p><h1>Study Planner</h1><p>Plan your own study sessions and keep group reminders in one place.</p></header>
+  <div id="notifications" class="notice" role="status"></div>
+  <section class="stats" aria-label="Your task totals"><div class="stat"><b id="total">0</b>Total tasks</div><div class="stat"><b id="done">0</b>Completed</div><div class="stat"><b id="hours">0</b>Planned hours</div></section>
+  <div class="grid">
+    <section class="card wide"><h2>This week</h2><div id="week" class="week"></div></section>
+    <section class="card"><h2>Add a study task</h2><p>Tasks stay in this browser.</p>
+      <form class="form" id="task-form">
+        <label>Task title<input id="title" required placeholder="e.g. Revise algebra"></label>
+        <label>Subject (optional)<input id="subject"></label>
+        <div class="pair"><label>Study date<input id="date" type="date" required></label>
+        <label>Hours<input id="duration" type="number" min="0.25" step="0.25" value="1" required></label></div>
+        <button type="submit">Add task</button>
+      </form></section>
+    <section class="card"><h2>Task list</h2><div id="tasks"></div></section>
+    <section class="card wide"><h2>Shared reminders</h2><p>Everyone using this planner can see and change these reminders.</p>
+      <form class="form" id="reminder-form">
+        <div class="pair"><label>Reminder title<input id="reminder-title" required></label>
+        <label>Remind at (optional)<input id="reminder-at" type="datetime-local"></label></div>
+        <label>Details (optional)<textarea id="reminder-details" rows="2"></textarea></label>
+        <div class="actions"><button type="submit" id="reminder-submit">Add reminder</button>
+        <button type="button" id="cancel-edit" hidden>Cancel edit</button></div>
+      </form>
+      <div id="reminder-error" class="error" role="alert"></div>
+      <h3 class="shared-list">Group reminder list</h3><div id="reminders"><div class="empty">Loading reminders…</div></div>
+    </section>
+  </div>
 </main><script>
   const $=id=>document.getElementById(id);const taskKey='study-planner-tasks';let tasks=JSON.parse(localStorage.getItem(taskKey)||'[]'), reminders=[], editingId=null;
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  function renderTasks(){let complete=tasks.filter(t=>t.done);$('total').textContent=tasks.length;$('done').textContent=complete.length;$('hours').textContent=tasks.reduce((n,t)=>n+t.duration,0).toFixed(2);$('tasks').innerHTML=tasks.length?tasks.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(t=>`<div class="task $${t.done?'done':''}"><input type="checkbox" $${t.done?'checked':''} onchange="toggleTask($${t.id})"><span><b>$${esc(t.title)}</b><br><small>$${esc(t.subject||'General')} · $${esc(t.date)} · $${t.duration}h</small></span><button onclick="removeTask($${t.id})">Delete</button></div>`).join(''):'<div class="empty">No tasks yet. Add your first study session.</div>';let now=new Date(),start=new Date(now);start.setDate(now.getDate()-((now.getDay()+6)%7));$('week').innerHTML=Array.from({length:7},(_,i)=>{let d=new Date(start);d.setDate(start.getDate()+i);let s=d.toISOString().slice(0,10),n=tasks.filter(t=>t.date===s).length;return `<div class="day"><small>$${d.toLocaleDateString(undefined,{weekday:'short'})}</small><strong>$${n} task$${n===1?'':'s'}</strong></div>`}).join('')}
+  function dateKey(d) {
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function updateCount(id, value) {
+    const el=$(id), text=String(value);
+    if (el.textContent===text) return;
+    el.textContent=text;
+    if (el.animate && matchMedia('(prefers-reduced-motion: no-preference)').matches)
+      el.animate([{transform:'translateY(2px)',opacity:.65},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'});
+  }
+  function updateList(id, html, fallback) {
+    const list=$(id), focus=document.activeElement;
+    if (list._lastHTML===html) return;
+    const restore=focus && list.contains(focus);
+    list.innerHTML=html;
+    list._lastHTML=html;
+    if (restore) ($(focus.id)||$(fallback)).focus();
+  }
+  function renderTasks() {
+    updateCount('total',tasks.length); updateCount('done',tasks.filter(t=>t.done).length);
+    updateCount('hours',tasks.reduce((sum,t)=>sum+t.duration,0).toFixed(2));
+    const rows=tasks.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(t=>{
+      const id=Number(t.id), title=esc(t.title);
+      return `<div class="row task ${t.done?'done':''}"><input id="task-check-${id}" type="checkbox" aria-label="Complete ${title}" ${t.done?'checked':''} onchange="toggleTask(${id})">
+        <div class="copy"><b class="name">${title}</b><br><small>${esc(t.subject||'General')} · ${esc(t.date)} · ${esc(t.duration)}h</small></div>
+        <button id="task-delete-${id}" aria-label="Delete ${title}" onclick="removeTask(${id})">Delete</button></div>`;
+    });
+    updateList('tasks',rows.join('')||'<div class="empty">No tasks yet. Add your first study session.</div>','title');
+    const today=new Date(), monday=new Date(today);
+    monday.setDate(today.getDate()-((today.getDay()+6)%7));
+    $('week').innerHTML=Array.from({length:7},(_,i)=>{
+      const d=new Date(monday); d.setDate(monday.getDate()+i);
+      const n=tasks.filter(t=>t.date===dateKey(d)).length;
+      return `<div class="day" ${dateKey(d)===dateKey(today)?'aria-current="date"':''}><small>${d.toLocaleDateString(undefined,{weekday:'short'})}</small><strong>${n} task${n===1?'':'s'}</strong></div>`;
+    }).join('');
+  }
   function saveTasks(){localStorage.setItem(taskKey,JSON.stringify(tasks));renderTasks()}function toggleTask(id){let t=tasks.find(x=>x.id===id);if(t){t.done=!t.done;saveTasks()}}function removeTask(id){tasks=tasks.filter(x=>x.id!==id);saveTasks()}
   $('task-form').onsubmit=e=>{e.preventDefault();tasks.push({id:Date.now(),title:$('title').value,subject:$('subject').value,date:$('date').value,duration:+$('duration').value||0,done:false});e.target.reset();$('duration').value=1;saveTasks()};
-  async function api(path,options={}){let r=await fetch(path,{headers:{'Content-Type':'application/json',...(options.headers||{})},...options});if(!r.ok){let x=await r.json().catch(()=>({}));throw Error(x.error?.message||`Request failed ($${r.status})`)}return r.status===204?null:r.json()}
+  async function api(path,options={}){let r=await fetch(path,{headers:{'Content-Type':'application/json',...(options.headers||{})},...options});if(!r.ok){let x=await r.json().catch(()=>({}));throw Error(x.error?.message||`Request failed (${r.status})`)}return r.status===204?null:r.json()}
   function formatDate(s){return s?new Date(s).toLocaleString():'No date'}
-  function renderReminders(){let now=Date.now();$('reminders').innerHTML=reminders.length?reminders.map(r=>{let overdue=!r.completed&&r.remind_at&&new Date(r.remind_at).getTime()<=now;return `<div class="reminder $${r.completed?'done':''} $${overdue?'overdue':''}"><input type="checkbox" $${r.completed?'checked':''} onchange="toggleReminder('$${r.id}',$${!r.completed})"><div><div class="reminder-title"><b>$${esc(r.title)}</b></div><small>$${esc(r.details||'')} · $${esc(formatDate(r.remind_at))}</small></div><div class="reminder-actions"><button onclick="editReminder('$${r.id}')">Edit</button><button onclick="deleteReminder('$${r.id}')">Delete</button></div></div>`}).join(''):'<div class="empty">No reminders yet.</div>'}
+  function renderReminders() {
+    const rows=reminders.map(r=>{
+      const id=r.id, title=esc(r.title);
+      if (!/^[0-9]+$/.test(id)) return '';
+      const overdue=!r.completed && r.remind_at && new Date(r.remind_at)<=new Date();
+      return `<div class="row reminder ${r.completed?'done':''}"><input id="reminder-check-${id}" type="checkbox" aria-label="Complete ${title}" ${r.completed?'checked':''} onchange="toggleReminder('${id}',this.checked)">
+        <div class="copy"><b class="name">${title}</b><br><small>${overdue?'<strong class="due">Overdue · </strong>':''}${esc(formatDate(r.remind_at))}${r.details?' · '+esc(r.details):''}</small></div>
+        <div class="actions"><button id="edit-${id}" aria-label="Edit ${title}" onclick="editReminder('${id}')">Edit</button>
+        <button id="delete-${id}" aria-label="Delete ${title}" onclick="deleteReminder('${id}')">Delete</button></div></div>`;
+    });
+    updateList('reminders',rows.join('')||'<div class="empty">No reminders yet.</div>','reminder-title');
+  }
   let hasLoadedReminders=false,localMutation=false,loadingReminders=false;
   function announceChanges(previous,current){let before=new Map(previous.map(r=>[r.id,r])),after=new Map(current.map(r=>[r.id,r])),changes=[];for(let r of current){let old=before.get(r.id);if(!old)changes.push(`${r.title} added`);else if(old.title!==r.title||old.details!==r.details||old.remind_at!==r.remind_at||old.completed!==r.completed)changes.push(`${r.title} ${old.completed!==r.completed?(r.completed?'completed':'reopened'):'updated'}`)}for(let r of previous)if(!after.has(r.id))changes.push(`${r.title} deleted`);if(changes.length)$('notifications').textContent=changes.join('; ')}
   async function loadReminders(local=false){if(loadingReminders){if(!local)return;await loadingReminders}loadingReminders=(async()=>{try{let response=await fetch('/api/reminders');if(!response.ok){let x=await response.json().catch(()=>({}));throw Error(x.error?.message||`Request failed (${response.status})`)}let next=await response.json();if(hasLoadedReminders&&!local&&!localMutation)announceChanges(reminders,next);reminders=next;hasLoadedReminders=true;renderReminders();$('reminder-error').textContent=''}catch(e){$('reminder-error').textContent=e.message;if(!hasLoadedReminders)$('reminders').innerHTML='<div class="empty">Reminders are temporarily unavailable.</div>'}})();try{await loadingReminders}finally{loadingReminders=false}}
-  $('reminder-form').onsubmit=async e=>{e.preventDefault();let body={title:$('reminder-title').value,details:$('reminder-details').value||null,remind_at:$('reminder-at').value?new Date($('reminder-at').value).toISOString():null};$('reminder-submit').disabled=true;localMutation=true;try{if(editingId){await api('/api/reminders/'+editingId,{method:'PATCH',body:JSON.stringify(body)});editingId=null;$('reminder-submit').textContent='Add reminder'}else await api('/api/reminders',{method:'POST',body:JSON.stringify(body)});e.target.reset();await loadReminders(true)}catch(err){$('reminder-error').textContent=err.message}finally{localMutation=false;$('reminder-submit').disabled=false}};
-  function editReminder(id){let r=reminders.find(x=>x.id===id);if(!r)return;editingId=id;$('reminder-title').value=r.title;$('reminder-details').value=r.details||'';$('reminder-at').value=r.remind_at?new Date(r.remind_at).toISOString().slice(0,16):'';$('reminder-submit').textContent='Save reminder';$('reminder-title').focus()}
-  async function toggleReminder(id,completed){localMutation=true;try{await api('/api/reminders/'+id,{method:'PATCH',body:JSON.stringify({completed})});await loadReminders(true)}catch(e){$('reminder-error').textContent=e.message}finally{localMutation=false}}
-  async function deleteReminder(id){if(!confirm('Delete this reminder?'))return;localMutation=true;try{await api('/api/reminders/'+id,{method:'DELETE'});await loadReminders(true)}catch(e){$('reminder-error').textContent=e.message}finally{localMutation=false}}
+  $('reminder-form').onsubmit=async e=>{e.preventDefault();let body={title:$('reminder-title').value,details:$('reminder-details').value||null,remind_at:$('reminder-at').value?new Date($('reminder-at').value).toISOString():null};$('reminder-submit').disabled=true;localMutation=true;try{if(editingId){await api('/api/reminders/'+editingId,{method:'PATCH',body:JSON.stringify(body)});resetEditor()}else await api('/api/reminders',{method:'POST',body:JSON.stringify(body)});e.target.reset();await loadReminders(true)}catch(err){$('reminder-error').textContent=err.message}finally{localMutation=false;$('reminder-submit').disabled=false}};
+  function localDateTime(s) {
+    const d=new Date(s); return dateKey(d)+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  }
+  function resetEditor() {
+    editingId=null; $('reminder-form').reset(); $('reminder-submit').textContent='Add reminder'; $('cancel-edit').hidden=true;
+  }
+  $('cancel-edit').onclick=()=>{resetEditor(); $('reminder-title').focus()};
+  function editReminder(id){let r=reminders.find(x=>x.id===id);if(!r)return;editingId=id;$('reminder-title').value=r.title;$('reminder-details').value=r.details||'';$('reminder-at').value=r.remind_at?localDateTime(r.remind_at):'';$('cancel-edit').hidden=false;$('reminder-submit').textContent='Save reminder';$('reminder-title').focus()}
+  async function toggleReminder(id,completed){localMutation=true;try{await api('/api/reminders/'+id,{method:'PATCH',body:JSON.stringify({completed})});await loadReminders(true)}catch(e){const check=$('reminder-check-'+id);if(check)check.checked=!completed;$('reminder-error').textContent=e.message}finally{localMutation=false}}
+  async function deleteReminder(id){if(!confirm('Delete this reminder?'))return;localMutation=true;try{await api('/api/reminders/'+id,{method:'DELETE'});if(editingId===id)resetEditor();await loadReminders(true)}catch(e){$('reminder-error').textContent=e.message}finally{localMutation=false}}
   renderTasks();loadReminders();setInterval(()=>{if(!localMutation)return loadReminders()},15000);
 </script></body></html>
