@@ -43,6 +43,16 @@ const reminder = (id, overrides = {}) => ({
   completed: false, updated_at: '2026-11-10T00:00:00Z', ...overrides,
 });
 
+test('renders the real title, due state and accessible checkbox for an overdue reminder', async () => {
+  const page = app([reminder(1, { title: 'Math & review', remind_at: '2020-01-01T12:00:00Z' })]);
+  await page.flush();
+  const row = page.element('reminders').innerHTML;
+  assert.match(row, />Math &amp; review</);
+  assert.match(row, /Overdue/);
+  assert.match(row, /aria-label="Complete Math &amp; review"/);
+  assert.ok(!row.includes('$'));
+});
+
 test('shows an in-page notification for changes by another visitor, not on first load', async () => {
   const page = app([reminder(1)]);
   await page.flush();
